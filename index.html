@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CulinaryExplorer — Dark Mode</title>
+
+  <!-- Fonts (system fallback) -->
+  <style>
+    :root{
+      /* Dark theme palette */
+      --bg:#0b1020;
+      --panel:#0f1724;
+      --glass: rgba(255,255,255,0.03);
+      --muted:#9aa4b2;
+      --accent:#ff6b6b;
+      --accent-2:#ff9a76;
+      --success:#40c463;
+      --card-grad: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      --glass-border: rgba(255,255,255,0.04);
+      --shadow: 0 8px 30px rgba(2,6,23,0.7);
+      --radius:14px;
+      --glass-blur: 8px;
+      --focus: 0 0 0 4px rgba(255,107,107,0.12);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(255,107,107,0.04), transparent),
+                  radial-gradient(900px 400px at 90% 90%, rgba(66,133,244,0.03), transparent),
+                  var(--bg);
+      color: #e6eef6;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding-bottom:40px;
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+    }
+
+    header{
+      margin:20px auto 0;
+      width: min(1100px, 96%);
+      display:flex;
+      align-items:center;
+      gap:16px;
+      padding:14px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(var(--glass-blur));
+    }
+
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      min-width:0;
+    }
+    .logo{
+      width:56px;height:56px;border-radius:12px;display:grid;place-items:center;
+      background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      box-shadow: 0 6px 20px rgba(255,107,107,0.18);
+      color:white;font-weight:700;font-size:18px;
+    }
+    h1{font-size:18px;margin:0;letter-spacing:0.2px}
+    .subtitle{color:var(--muted);font-size:13px;margin-top:4px}
+
+    .controls{
+      display:flex;
+      gap:10px;
+      margin-left:auto;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+
+    /* Inputs / selects */
+    .control{
+      background:var(--panel);
+      border: 1px solid var(--glass-border);
+      padding:8px 10px;
+      border-radius:10px;
+      min-width:120px;
+      color:inherit;
+      display:flex;
+      gap:8px;
+      align-items:center;
+      box-shadow: 0 3px 10px rgba(2,6,23,0.6);
+    }
+    select,input[type="text"]{
+      background:transparent;border:0;color:inherit;outline:0;font-size:14px;
+      min-width:80px;
+    }
+    select:focus,input:focus{box-shadow:var(--focus)}
+
+    .btn{
+      background: linear-gradient(90deg,var(--accent),var(--accent-2));
+      color: #061025; border:0; padding:8px 12px;border-radius:10px; cursor:pointer;
+      font-weight:600; box-shadow: 0 8px 20px rgba(255,107,107,0.12);
+    }
+    .btn.ghost{
+      background:transparent;border:1px solid var(--glass-border);color:var(--muted);
+    }
+    .icon-btn{
+      background:transparent;border:0;color:var(--muted);font-size:18px;cursor:pointer;padding:8px;border-radius:10px;
+    }
+
+    main.app{
+      width: min(1100px, 96%);
+      margin:0 auto;
+      display:flex;
+      gap:18px;
+      align-items:flex-start;
+      justify-content:space-between;
+    }
+
+    /* Left column (results) */
+    .left{
+      flex:1 1 680px;
+      min-width:0;
+    }
+
+    .topbar{
+      display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:12px;
+    }
+    .tabs{display:flex;gap:8px}
+    .tab{
+      padding:8px 12px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--muted);
+      cursor:pointer;font-weight:600;
+    }
+    .tab.active{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);color:var(--accent);border-color:rgba(255,107,107,0.08)}
+
+    /* Grid */
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap:16px;
+    }
+
+    /* Card */
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01));
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding:12px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      box-shadow: 0 10px 30px rgba(2,6,23,0.6);
+      transition: transform 180ms ease, box-shadow 180ms ease;
+      overflow:hidden;
+    }
+    .card:hover{ transform: translateY(-6px); box-shadow: 0 18px 50px rgba(2,6,23,0.72) }
+
+    .thumb{
+      width:100%; aspect-ratio:16/10; object-fit:cover; border-radius:10px; display:block;
+      background: linear-gradient(90deg, rgba(255,255,255,0.01), transparent);
+    }
+    .meta{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+    .title{font-weight:700;font-size:15px;color:#e9f2ff}
+    .sub{color:var(--muted);font-size:13px;margin-top:4px}
+    .rating{font-weight:700;color:var(--accent);font-size:13px}
+    .addr{font-size:12px;color:var(--muted)}
+    .ingredients{font-size:12px;color:var(--muted);border-top:1px dashed rgba(255,255,255,0.02);padding-top:8px}
+
+    .card-actions{display:flex;gap:8px;margin-top:6px}
+    .fav{background:transparent;border:1px solid rgba(255,255,255,0.02);padding:8px;border-radius:10px;cursor:pointer;color:var(--accent)}
+    .select{flex:1;text-align:center;padding:10px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#061025;font-weight:700}
+
+    /* Right column (sidebar) */
+    aside.side{
+      width:320px;flex:0 0 320px;
+      position:sticky;top:20px;height:calc(100vh - 80px);
+      align-self:flex-start;padding:14px;border-radius:14px;background:var(--panel);border:1px solid var(--glass-border);
+      display:flex;flex-direction:column;gap:12px;
+      box-shadow: var(--shadow);
+    }
+    .side h3{margin:0;font-size:15px}
+    .muted{color:var(--muted);font-size:13px}
+
+    /* small helpers */
+    .empty{padding:28px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));text-align:center;color:var(--muted)}
+    footer{width:min(1100px,96%);margin:0 auto;padding:16px;border-radius:12px;background:transparent;color:var(--muted);text-align:center;font-size:13px}
+
+    /* Responsive tweaks */
+    @media (max-width:980px){
+      aside.side{display:none}
+      main.app{flex-direction:column}
+      header{flex-direction:column;align-items:stretch}
+      .controls{margin-left:0;justify-content:space-between}
+    }
+
+    @media (max-width:520px){
+      .grid{grid-template-columns: repeat(auto-fill, minmax(180px, 1fr))}
+      .logo{width:48px;height:48px}
+    }
+
+    /* skeleton shimmer for loading */
+    .skeleton{
+      background: linear-gradient(90deg, rgba(255,255,255,0.02) 0%, rgba(255,255,255,0.04) 50%, rgba(255,255,255,0.02) 100%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s linear infinite;
+    }
+    @keyframes shimmer{ from{background-position:200% 0} to{background-position:-200% 0} }
+  </style>
+</head>
+<body>
+  <header role="banner" aria-label="FoodFinder header">
+    <div class="brand" aria-hidden="false">
+      <div class="logo">FF</div>
+      <div style="min-width:0">
+        <h1>FoodFinder</h1>
+        <div class="subtitle">Premium dark UI • Search dishes by cuisine, category — favorite what you like</div>
+      </div>
+    </div>
+
+    <div class="controls" role="search" aria-label="search controls">
+      <div class="control" title="Cuisine (Area)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="opacity:.9" aria-hidden><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="url(#g)"/></svg>
+        <select id="areaSelect" aria-label="Cuisine area" title="Cuisine">
+          <option value="">Loading...</option>
+        </select>
+      </div>
+
+      <div class="control" title="Category">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="opacity:.9" aria-hidden><path d="M3 6h18v2H3z" fill="currentColor"/></svg>
+        <select id="categorySelect" aria-label="Category">
+          <option value="">All categories</option>
+        </select>
+      </div>
+
+      <div class="control" style="min-width:170px" title="City">
+        <input id="cityInput" placeholder="City (optional)" aria-label="City (optional)" />
+        <button id="locationBtn" class="icon-btn" title="Use my location" aria-label="Use my location">📍</button>
+      </div>
+
+      <button id="searchBtn" class="btn" title="Search">Search</button>
+    </div>
+  </header>
+
+  <main class="app" role="main">
+    <div class="left">
+      <div class="topbar" role="navigation" aria-label="View tabs">
+        <div class="tabs" role="tablist" aria-hidden="false">
+          <button id="tab-explore" class="tab active" role="tab" aria-selected="true">Explore</button>
+          <button id="tab-favs" class="tab" role="tab" aria-selected="false">Favorites</button>
+          <button id="tab-cart" class="tab" role="tab" aria-selected="false">Cart</button>
+        </div>
+
+        <div class="muted" id="resultsInfo">Click <strong>Search</strong> to explore dishes.</div>
+      </div>
+
+      <section id="resultsArea" aria-live="polite">
+        <div class="empty">Click <strong>Search</strong> to see Indian dishes, or filter by category.</div>
+      </section>
+    </div>
+
+    <aside class="side" aria-label="Sidebar info">
+      <div>
+        <h3>How it works</h3>
+        <div class="muted">Search meals using TheMealDB. Save favorites and select items to your cart. This is a demo — addresses and ratings are simulated.</div>
+      </div>
+
+      <div>
+        <h3>Quick Actions</h3>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button id="clearFavs" class="btn ghost" title="Clear all favorites">Clear Favs</button>
+          <button id="clearCart" class="btn ghost" title="Clear cart">Clear Cart</button>
+        </div>
+      </div>
+
+      <div>
+        <h3>Tips</h3>
+        <ul class="muted" style="padding-left:18px;margin:8px 0 0 0;line-height:1.6">
+          <li>Use the location button to autofill your city.</li>
+          <li>Switch to Favorites or Cart to manage saved items.</li>
+          <li>Map links open Google Maps for simulated addresses.</li>
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <footer role="contentinfo">
+    Built with TheMealDB • Simulated addresses/ratings for demo • Save to GitHub and enable Pages to host
+  </footer>
+
+  <!-- Card template (kept in DOM for cloning) -->
+  <template id="cardT">
+    <article class="card" role="article">
+      <img class="thumb" alt="meal image">
+      <div class="meta">
+        <div style="min-width:0">
+          <div class="title"></div>
+          <div class="sub"></div>
+          <div class="small addr"></div>
+        </div>
+        <div style="text-align:right">
+          <div class="rating"></div>
+        </div>
+      </div>
+
+      <div class="ingredients"></div>
+
+      <div class="card-actions">
+        <button class="fav" title="Favorite">♡</button>
+        <a class="btn-map btn ghost" href="#" target="_blank" style="text-decoration:none;">Find on Map</a>
+        <button class="select">Select</button>
+      </div>
+    </article>
+  </template>
+
+  <script>
+    // --- State & elements ---
+    const apiBase = 'https://www.themealdb.com/api/json/v1/1';
+    const areaSelect = document.getElementById('areaSelect');
+    const categorySelect = document.getElementById('categorySelect');
+    const cityInput = document.getElementById('cityInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const resultsArea = document.getElementById('resultsArea');
+    const cardT = document.getElementById('cardT');
+    const tabExplore = document.getElementById('tab-explore');
+    const tabFavs = document.getElementById('tab-favs');
+    const tabCart = document.getElementById('tab-cart');
+    const locationBtn = document.getElementById('locationBtn');
+    const resultsInfo = document.getElementById('resultsInfo');
+    const clearFavs = document.getElementById('clearFavs');
+    const clearCart = document.getElementById('clearCart');
+
+    let currentView = 'explore';
+
+    // --- Local storage helpers ---
+    function getFavorites(){
+      try { return JSON.parse(localStorage.getItem('ff_favs')||'[]'); } catch(e){ return []; }
+    }
+    function saveFavorites(arr){ localStorage.setItem('ff_favs', JSON.stringify(arr)); }
+    function isFav(id){ return getFavorites().some(m=>m.idMeal===id); }
+
+    function getCart(){
+      try { return JSON.parse(localStorage.getItem('ff_cart')||'[]'); } catch(e){ return []; }
+    }
+    function saveCart(arr){ localStorage.setItem('ff_cart', JSON.stringify(arr)); }
+    function isInCart(id){ return getCart().some(m=>m.idMeal===id); }
+
+    // --- Fetch helpers ---
+    async function fetchJSON(url){
+      const res = await fetch(url);
+      if(!res.ok) throw new Error('Network error');
+      return res.json();
+    }
+
+    async function loadAreas(){
+      const data = await fetchJSON(`${apiBase}/list.php?a=list`);
+      return data.meals.map(m => m.strArea).sort();
+    }
+    async function loadCategories(){
+      const data = await fetchJSON(`${apiBase}/list.php?c=list`);
+      return data.meals.map(m => m.strCategory).sort();
+    }
+
+    async function filterByArea(area){
+      if(!area) return [];
+      const data = await fetchJSON(`${apiBase}/filter.php?a=${encodeURIComponent(area)}`);
+      return data.meals || [];
+    }
+    async function filterByCategory(cat){
+      if(!cat) return [];
+      const data = await fetchJSON(`${apiBase}/filter.php?c=${encodeURIComponent(cat)}`);
+      return data.meals || [];
+    }
+    async function lookupMeal(id){
+      const data = await fetchJSON(`${apiBase}/lookup.php?i=${id}`);
+      return data.meals && data.meals[0];
+    }
+
+    // --- Geolocation reverse lookup ---
+    async function fetchCityName(lat, lon) {
+      try {
+        const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Reverse geocoding failed');
+        const data = await res.json();
+        const city = data.address.city || data.address.town || data.address.village || data.address.county;
+        if (city) {
+          cityInput.value = city;
+        } else {
+          alert("Could not determine city name from your location.");
+        }
+      } catch (err) {
+        console.error("Error fetching city name:", err);
+        alert("Error fetching city name.");
+      } finally {
+        cityInput.placeholder = "City (optional)";
+      }
+    }
+
+    function handleLocationClick() {
+      if ('geolocation' in navigator) {
+        cityInput.placeholder = "Getting location...";
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            const { latitude, longitude } = position.coords;
+            fetchCityName(latitude, longitude);
+          },
+          (error) => {
+            console.error("Error getting location:", error);
+            alert("Could not get your location. Please check browser permissions.");
+            cityInput.placeholder = "City (optional)";
+          },
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      } else {
+        alert('Geolocation is not supported by your browser.');
+      }
+    }
+
+    // --- Helpers to extract ingredients (shortened) ---
+    function getIngredients(meal) {
+      const ingredients = [];
+      for (let i = 1; i <= 20; i++) {
+          const ing = meal[`strIngredient${i}`];
+          const measure = meal[`strMeasure${i}`];
+          if (ing && ing.trim()) {
+              ingredients.push(`${ing.trim()}${measure ? ' (' + measure.trim() + ')' : ''}`);
+          }
+      }
+      return ingredients.slice(0, 5).join(', ') + (ingredients.length > 5 ? '...' : '');
+    }
+
+    // --- UI card creation ---
+    function makeCard(meal, city, areaLabel){
+      const node = cardT.content.cloneNode(true);
+      const card = node.querySelector('.card');
+      const img = card.querySelector('.thumb');
+      img.src = meal.strMealThumb;
+      img.alt = meal.strMeal;
+      img.loading = 'lazy';
+
+      card.querySelector('.title').textContent = meal.strMeal;
+      card.querySelector('.sub').textContent = meal.strCategory || areaLabel || '';
+      const rating = (Math.round((3 + (parseInt(meal.idMeal,10) % 20) / 20 * 2) * 10) / 10).toFixed(1);
+      card.querySelector('.rating').textContent = `★ ${rating}`;
+
+      const address = city ? `${city}, ${meal.strArea || 'Unknown'}` : `${Math.floor(Math.random()*300)+1} Main Street, ${meal.strArea || 'Unknown'}`;
+      card.querySelector('.addr').textContent = address;
+      card.querySelector('.ingredients').textContent = getIngredients(meal) ? 'Ingredients: ' + getIngredients(meal) : '';
+
+      // Map link
+      const mapBtn = card.querySelector('.btn-map');
+      const mapQuery = encodeURIComponent(`${meal.strMeal} ${address}`);
+      mapBtn.href = `https://maps.google.com/maps?q=${mapQuery}`;
+
+      // Favorite button
+      const favBtn = card.querySelector('.fav');
+      function refreshFav(){ favBtn.textContent = isFav(meal.idMeal) ? '♥' : '♡'; }
+      refreshFav();
+      favBtn.addEventListener('click', ()=> {
+        const favs = getFavorites();
+        const exists = favs.find(m=>m.idMeal===meal.idMeal);
+        if (exists) {
+          const next = favs.filter(m=>m.idMeal!==meal.idMeal);
+          saveFavorites(next);
+        } else {
+          favs.push(meal);
+          saveFavorites(favs);
+        }
+        refreshFav();
+        if (currentView === 'favs') render();
+      });
+
+      // Select/Cart button
+      const selectBtn = card.querySelector('.select');
+      function refreshSelectBtn(){
+        if (isInCart(meal.idMeal)) {
+          selectBtn.textContent = 'Selected';
+          selectBtn.style.opacity = '0.9';
+        } else {
+          selectBtn.textContent = 'Select';
+          selectBtn.style.opacity = '1';
+        }
+      }
+      refreshSelectBtn();
+      selectBtn.addEventListener('click', ()=> {
+        const cart = getCart();
+        const exists = cart.find(m=>m.idMeal===meal.idMeal);
+        if (exists) {
+          const next = cart.filter(m=>m.idMeal!==meal.idMeal);
+          saveCart(next);
+        } else {
+          cart.push(meal);
+          saveCart(cart);
+        }
+        refreshSelectBtn();
+        if (currentView === 'cart') render();
+      });
+
+      return card;
+    }
+
+    // --- Render logic ---
+    async function renderExplore(area, category, city){
+      resultsArea.innerHTML = '';
+      resultsInfo.textContent = 'Searching — please wait...';
+      const loadingBox = document.createElement('div');
+      loadingBox.className = 'empty';
+      loadingBox.innerHTML = '<div class="muted">Fetching results…</div>';
+      resultsArea.appendChild(loadingBox);
+
+      try{
+        if (!area) area = 'Indian'; // default to Indian for this demo
+
+        const [byArea, byCat] = await Promise.all([ filterByArea(area), category ? filterByCategory(category) : [] ]);
+
+        let ids = new Map();
+
+        // intersection logic if both provided
+        if (area && category) {
+          const catIds = new Set(byCat.map(m => m.idMeal));
+          byArea.forEach(m => { if (catIds.has(m.idMeal)) ids.set(m.idMeal, m); });
+        } else if (area) {
+          byArea.forEach(m => ids.set(m.idMeal, m));
+        } else if (category) {
+          byCat.forEach(m => ids.set(m.idMeal, m));
+        }
+
+        let list = Array.from(ids.values());
+        if (list.length === 0) {
+          resultsArea.innerHTML = '<div class="empty">No dishes found for those filters.</div>';
+          resultsInfo.textContent = 'No results';
+          return;
+        }
+
+        list = list.slice(0, 30);
+        resultsInfo.textContent = `Found ${list.length} dishes — fetching details...`;
+
+        // show skeletons for better UX
+        resultsArea.innerHTML = '';
+        const grid = document.createElement('div'); grid.className='grid';
+        for (let i=0;i<Math.min(list.length,8);i++){
+          const sk = document.createElement('div'); sk.className='card skeleton';
+          sk.style.height='220px';
+          grid.appendChild(sk);
+        }
+        resultsArea.appendChild(grid);
+
+        const mealPromises = list.map(m => lookupMeal(m.idMeal));
+        const detailedMeals = await Promise.all(mealPromises);
+
+        resultsArea.innerHTML = '';
+        const finalGrid = document.createElement('div'); finalGrid.className='grid';
+        resultsArea.appendChild(finalGrid);
+
+        for (const meal of detailedMeals) {
+          if (meal) {
+            const card = makeCard(meal, city, area || meal.strArea);
+            finalGrid.appendChild(card);
+          }
+        }
+        resultsInfo.textContent = `Showing ${detailedMeals.filter(Boolean).length} dishes`;
+      } catch(err){
+        console.error(err);
+        resultsArea.innerHTML = '<div class="empty">Network or API error. Check console for details.</div>';
+        resultsInfo.textContent = 'Error';
+      }
+    }
+
+    function renderFavorites(){
+      resultsArea.innerHTML = '';
+      const favs = getFavorites();
+      if (!favs.length) {
+        resultsArea.innerHTML = '<div class="empty">No favorites yet — add some from Explore.</div>';
+        resultsInfo.textContent = '0 favorites';
+        return;
+      }
+      const grid = document.createElement('div'); grid.className='grid';
+      resultsArea.appendChild(grid);
+      for (const f of favs) {
+        const card = makeCard(f, '', f.strCategory || f.strArea || '');
+        grid.appendChild(card);
+      }
+      resultsInfo.textContent = `${favs.length} favorite(s)`;
+    }
+
+    function renderCart(){
+      resultsArea.innerHTML = '';
+      const cart = getCart();
+      if (!cart.length) {
+        resultsArea.innerHTML = '<div class="empty">No items selected. Add some from Explore.</div>';
+        resultsInfo.textContent = 'Cart empty';
+        return;
+      }
+      const grid = document.createElement('div'); grid.className='grid';
+      resultsArea.appendChild(grid);
+      for (const item of cart) {
+        const card = makeCard(item, '', item.strCategory || item.strArea || '');
+        // show map button in cart (already visible)
+        grid.appendChild(card);
+      }
+
+      const checkoutBtn = document.createElement('button');
+      checkoutBtn.className = 'btn';
+      checkoutBtn.textContent = `Proceed to Checkout (${cart.length})`;
+      checkoutBtn.style.cssText = 'display:block; width:100%; margin:16px 0 0 0; padding:12px; font-size:15px;';
+      resultsArea.appendChild(checkoutBtn);
+
+      checkoutBtn.onclick = () => {
+        alert(`Checking out with ${cart.length} item(s)! (Demo only)`);
+        saveCart([]);
+        render();
+      };
+
+      resultsInfo.textContent = `${cart.length} item(s) in cart`;
+    }
+
+    function setActiveTab(name){
+      currentView = name;
+      tabExplore.classList.toggle('active', name==='explore');
+      tabFavs.classList.toggle('active', name==='favs');
+      tabCart.classList.toggle('active', name==='cart');
+
+      tabExplore.setAttribute('aria-selected', name==='explore');
+      tabFavs.setAttribute('aria-selected', name==='favs');
+      tabCart.setAttribute('aria-selected', name==='cart');
+
+      render();
+    }
+
+    function render(){
+      if (currentView === 'explore') {
+        resultsArea.innerHTML = '<div class="empty">Click <strong>Search</strong> to see Indian dishes, or filter by category.</div>';
+        resultsInfo.textContent = 'Ready';
+      } else if (currentView === 'favs') {
+        renderFavorites();
+      } else {
+        renderCart();
+      }
+    }
+
+    // --- Init logic ---
+    (async function init(){
+      try {
+        const categories = await loadCategories();
+        const areas = await loadAreas();
+
+        // Provide default options
+        areaSelect.innerHTML = `<option value="">Indian (default)</option>` + areas.map(a=>`<option>${a}</option>`).join('');
+        const filteredCategories = categories.filter(c => c.toLowerCase() !== 'beef'); // avoid beef for demo
+        categorySelect.innerHTML = '<option value="">All categories</option>' + filteredCategories.map(c=>`<option>${c}</option>`).join('');
+
+      } catch (e) {
+        console.error(e);
+        areaSelect.innerHTML = '<option value="">Indian</option>';
+        categorySelect.innerHTML = '<option value="">All categories</option>';
+      }
+
+      // events
+      tabExplore.addEventListener('click', ()=> setActiveTab('explore'));
+      tabFavs.addEventListener('click', ()=> setActiveTab('favs'));
+      tabCart.addEventListener('click', ()=> setActiveTab('cart'));
+
+      searchBtn.addEventListener('click', async ()=>{
+        setActiveTab('explore');
+        const area = areaSelect.value || 'Indian';
+        const category = categorySelect.value;
+        const city = cityInput.value.trim();
+        await renderExplore(area, category, city);
+      });
+
+      locationBtn.addEventListener('click', handleLocationClick);
+
+      clearFavs.addEventListener('click', ()=> {
+        if (confirm('Clear all favorites?')) { saveFavorites([]); render(); }
+      });
+      clearCart.addEventListener('click', ()=> {
+        if (confirm('Clear cart?')) { saveCart([]); render(); }
+      });
+
+      // Enter to search
+      const enterSearch = (e) => { if (e.key === 'Enter') searchBtn.click(); };
+      cityInput.addEventListener('keydown', enterSearch);
+      areaSelect.addEventListener('keydown', enterSearch);
+      categorySelect.addEventListener('keydown', enterSearch);
+
+      render();
+    })();
+
+  </script>
+</body>
+</html>
